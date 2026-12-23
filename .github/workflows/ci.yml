@@ -17,6 +17,8 @@ jobs:
     env:
       DB_URL: jdbc:mysql://127.0.0.1:3306/quotes
       DB_USER: root
+      APP_USER: tester
+      APP_PASSWORD: only-for-ci-tests
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -24,7 +26,14 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Load schema and seed data
-        run: cat db/schema.sql db/seed.sql | mysql -h 127.0.0.1 -u root quotes
       - name: Unit and integration tests
         run: mvn --batch-mode verify
+      - name: Build the Docker image and log in to it
+        run: |
+          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE hosted"
+          docker build -t quote .
+          docker run -d --name quote --network host --memory 512m -e PORT=9000 -e APP_USER -e APP_PASSWORD \
+            -e DB_USER -e DB_URL=jdbc:mysql://127.0.0.1:3306/hosted quote
+          timeout 60 sh -c 'until curl -sf -o /dev/null http://localhost:9000/login; do sleep 1; done' || { docker logs quote; exit 1; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/api/margins)" = 401
+          curl -sf -u "$APP_USER:$APP_PASSWORD" "http://localhost:9000/api/quote?productId=1&customerId=1&quantity=120" | grep '"finalPrice":51300.00'

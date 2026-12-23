@@ -1,3 +1,4 @@
+-- Sample data. The app loads it once, into an empty database.
 INSERT INTO customer_type_discounts (customer_type, percent) VALUES ('RETAIL', 0), ('DEALER', 5);
 INSERT INTO quantity_discounts (min_quantity, percent) VALUES (100, 10);
 INSERT INTO products (name, unit_price, cost_price) VALUES

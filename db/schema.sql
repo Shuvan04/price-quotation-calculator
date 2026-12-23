@@ -1,32 +1,30 @@
--- Run against an empty database, e.g. mysql -u root quotes < db/schema.sql
-CREATE TABLE products (
+-- The app runs this when it starts, so it must be safe to run again on an existing database.
+CREATE TABLE IF NOT EXISTS products (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   name       VARCHAR(100)  NOT NULL UNIQUE,
   unit_price DECIMAL(12,2) NOT NULL CHECK (unit_price > 0),
   cost_price DECIMAL(12,2) NOT NULL CHECK (cost_price >= 0)
 );
 
-CREATE TABLE customers (
-  id            INT AUTO_INCREMENT PRIMARY KEY,
-  name          VARCHAR(100) NOT NULL UNIQUE,
-  customer_type VARCHAR(20)  NOT NULL
-);
-
-CREATE TABLE customer_type_discounts (
+CREATE TABLE IF NOT EXISTS customer_type_discounts (
   customer_type VARCHAR(20)  PRIMARY KEY,
   percent       DECIMAL(5,2) NOT NULL CHECK (percent BETWEEN 0 AND 100)
 );
 
-ALTER TABLE customers
-  ADD FOREIGN KEY (customer_type) REFERENCES customer_type_discounts (customer_type);
+CREATE TABLE IF NOT EXISTS customers (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(100) NOT NULL UNIQUE,
+  customer_type VARCHAR(20)  NOT NULL,
+  FOREIGN KEY (customer_type) REFERENCES customer_type_discounts (customer_type)
+);
 
-CREATE TABLE quantity_discounts (
+CREATE TABLE IF NOT EXISTS quantity_discounts (
   min_quantity INT          PRIMARY KEY CHECK (min_quantity > 0),
   percent      DECIMAL(5,2) NOT NULL CHECK (percent BETWEEN 0 AND 100)
 );
 
 -- Prices and percentages are copied in, so old quotes keep their numbers when rules change.
-CREATE TABLE quotes (
+CREATE TABLE IF NOT EXISTS quotes (
   id                        BIGINT AUTO_INCREMENT PRIMARY KEY,
   product_id                INT           NOT NULL,
   customer_id               INT           NOT NULL,
@@ -43,7 +41,7 @@ CREATE TABLE quotes (
 );
 
 -- sale_ref is unique so importing the same file or feed twice adds nothing.
-CREATE TABLE sales (
+CREATE TABLE IF NOT EXISTS sales (
   id          BIGINT AUTO_INCREMENT PRIMARY KEY,
   sale_ref    VARCHAR(50)   NOT NULL UNIQUE,
   sold_on     DATE          NOT NULL,

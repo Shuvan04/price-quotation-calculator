@@ -9,7 +9,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>${path == '/catalog' ? 'Catalogue' : path == '/sales' ? 'Sales &amp; margins' : path == '/quotes' ? 'Quotes' : 'Error'} · Price Quotation Calculator</title>
+  <title>${path == '/catalog' ? 'Catalogue' : path == '/sales' ? 'Sales &amp; margins' : path == '/quotes' ? 'Quotes' : path == '/login' ? 'Log in' : 'Error'} · Price Quotation Calculator</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="${base}/style.css">
   <script src="${base}/app.js" defer></script>
@@ -18,11 +18,14 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="${base}/quotes"><span class="brand-mark" aria-hidden="true">₹</span><span class="brand-name">Quotation Calculator</span></a>
+    <c:if test="${path != '/login'}">
     <nav aria-label="Main">
       <a href="${base}/quotes" ${path == '/quotes' ? 'aria-current="page"' : ''}>Quotes</a>
       <a href="${base}/catalog" ${path == '/catalog' ? 'aria-current="page"' : ''}>Catalogue</a>
       <a href="${base}/sales" ${path == '/sales' ? 'aria-current="page"' : ''}>Sales<span class="wide"> &amp; margins</span></a>
+      <c:if test="${not empty sessionScope.user}"><form method="post" action="${base}/logout"><input type="hidden" name="csrf" value="${csrf}"><button>Log out</button></form></c:if>
     </nav>
+    </c:if>
   </div>
 </header>
 <main>

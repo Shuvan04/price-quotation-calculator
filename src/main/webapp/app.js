@@ -46,6 +46,7 @@ function livePricing(form, card) {
       const response = await fetch(`${document.body.dataset.base}/api/quote?${query}`, { signal: current.signal });
       const quote = await response.json();
       if (current !== request) return;
+      if (response.status === 401) return location.assign(`${document.body.dataset.base}/login`);
       if (!response.ok) return message(quote.error);
       show(quote);
     } catch (error) {

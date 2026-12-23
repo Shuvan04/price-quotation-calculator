@@ -2,6 +2,7 @@ package com.quotecalc;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
@@ -11,8 +12,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -22,12 +25,46 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Drives the running app against MySQL loaded with db/schema.sql and db/seed.sql. */
+/** Drives the running app against an empty MySQL database. Logs in when APP_PASSWORD is set. */
 @EnabledIfEnvironmentVariable(named = "DB_URL", matches = ".+")
 class AppIT {
     private static final String APP = System.getProperty("app.url", "http://localhost:8080/quote");
     private static final ObjectMapper JSON = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+
+    @BeforeEach
+    void logIn() throws Exception {
+        if (System.getenv("APP_PASSWORD") == null) return;
+        String form = "csrf=" + csrf("/login") + "&user=" + System.getenv("APP_USER") + "&password=";
+        assertEquals(401, post("/login", "application/x-www-form-urlencoded", form + "wrong").statusCode());
+        assertEquals(302, post("/login", "application/x-www-form-urlencoded", form + System.getenv("APP_PASSWORD")).statusCode());
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "APP_PASSWORD", matches = ".+")
+    void nothingIsVisibleWithoutLoggingIn() throws Exception {
+        post("/logout", "application/x-www-form-urlencoded", "csrf=" + csrf("/quotes"));
+        for (String page : new String[] {"/", "/quotes", "/catalog", "/sales", "/sales;x=/login"}) {
+            HttpResponse<String> response = get(page);
+            assertEquals(302, response.statusCode(), page);
+            assertTrue(response.headers().firstValue("Location").orElse("").endsWith("/login"), page);
+        }
+        assertEquals(401, get("/api/margins").statusCode());
+        assertEquals(401, send(HttpRequest.newBuilder(URI.create(APP + "/api/margins"))
+                .header("Authorization", "Basic " + base64("tester:wrong"))).statusCode());
+        assertEquals(200, send(HttpRequest.newBuilder(URI.create(APP + "/api/margins")).header("Authorization",
+                "Basic " + base64(System.getenv("APP_USER") + ":" + System.getenv("APP_PASSWORD")))).statusCode());
+    }
+
+    private static String base64(String text) {
+        return Base64.getEncoder().encodeToString(text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String csrf(String page) throws IOException, InterruptedException {
+        Matcher token = Pattern.compile("name=\"csrf\" value=\"([^\"]+)\"").matcher(get(page).body());
+        assertTrue(token.find());
+        return token.group(1);
+    }
 
     private HttpResponse<String> send(HttpRequest.Builder request) throws IOException, InterruptedException {
         return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
@@ -87,9 +124,7 @@ class AppIT {
 
     @Test
     void importsCsvAndApiOnceAndReportsProfit() throws Exception {
-        Matcher token = Pattern.compile("name=\"csrf\" value=\"([^\"]+)\"").matcher(get("/sales").body());
-        assertTrue(token.find());
-        String csrf = token.group(1);
+        String csrf = csrf("/sales");
         String csv = Files.readString(Path.of("samples/sales.csv"))
                 + "BAD-1,2026-12-02,No Such Product,Ravi Kumar,1,10.00\n"
                 + "BAD-2,02-12-2026,Steel Bracket,Ravi Kumar,1,10.00\n";

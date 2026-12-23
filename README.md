@@ -20,11 +20,12 @@ You need JDK 21, Maven and a running MySQL 8 or newer.
 
 ```bash
 mysql -u root -e "CREATE DATABASE quotes"
-cat db/schema.sql db/seed.sql | mysql -u root quotes
 mvn package cargo:run
 ```
 
-Then open http://localhost:8080/quote/. Set `DB_URL`, `DB_USER` and `DB_PASSWORD` if your MySQL differs from `jdbc:mysql://localhost:3306/quotes`, `root`, no password. Use `-Dservlet.port=9090` if port 8080 is busy.
+Then open http://localhost:8080/quote/. The app creates its tables and adds sample data the first time it runs.
+
+Set `DB_URL`, `DB_USER` and `DB_PASSWORD` if your MySQL differs from `jdbc:mysql://localhost:3306/quotes`, `root`, no password. Use `-Dservlet.port=9090` if port 8080 is busy.
 
 ## REST API
 
@@ -54,8 +55,27 @@ Profit = units × (unit price − unit cost). Margin = profit ÷ revenue.
 
 ## Tests
 
-`mvn test` runs the unit tests. `mvn verify` with `DB_URL` set also starts Tomcat and tests the app against MySQL; use a database freshly loaded from `db/`, because the tests write to it. GitHub Actions runs `mvn verify` on every push.
+`mvn test` runs the unit tests. `mvn verify` with `DB_URL` set also starts Tomcat and tests the app against MySQL; use an empty database, because the tests write to it. On every push, GitHub Actions runs `mvn verify`, then builds the Docker image and checks that it works.
 
-## Not included
+## Put it online
 
-There is no login, so do not put it on a public server as it is.
+The `Dockerfile` runs the app on any host that supports Docker. For [Railway](https://railway.com), which can also run MySQL:
+
+1. Create a project and add a **MySQL** database.
+2. Add a service from this GitHub repository. `railway.json` holds its settings.
+3. Give that service these variables, plus `APP_PASSWORD` with a password of at least 12 characters:
+
+   ```
+   DB_URL=jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   APP_USER=admin
+   ```
+
+4. Under **Settings > Networking**, generate a domain.
+
+Every push to `main` then updates the site.
+
+## Login
+
+Setting `APP_PASSWORD` turns on the login for every page and the API. `APP_USER` defaults to `admin`. API clients send the same details with Basic authentication: `curl -u admin https://.../api/margins`. Without `APP_PASSWORD` there is no login, which is only meant for your own computer; the Docker image refuses to start that way.

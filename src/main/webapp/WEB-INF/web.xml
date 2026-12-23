@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0">
   <display-name>Price Quotation Calculator</display-name>
+  <!-- Listed here rather than by annotation because the order matters: log in first, then check the form. -->
+  <filter><filter-name>login</filter-name><filter-class>com.quotecalc.web.LoginFilter</filter-class></filter>
+  <filter><filter-name>csrf</filter-name><filter-class>com.quotecalc.web.CsrfFilter</filter-class></filter>
+  <filter-mapping><filter-name>login</filter-name><url-pattern>/*</url-pattern></filter-mapping>
+  <filter-mapping>
+    <filter-name>csrf</filter-name>
+    <url-pattern>/login</url-pattern><url-pattern>/logout</url-pattern>
+    <url-pattern>/quotes</url-pattern><url-pattern>/catalog</url-pattern><url-pattern>/sales</url-pattern>
+  </filter-mapping>
   <welcome-file-list><welcome-file>index.jsp</welcome-file></welcome-file-list>
   <error-page><location>/WEB-INF/views/error.jsp</location></error-page>
   <jsp-config>
