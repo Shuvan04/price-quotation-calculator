@@ -24,8 +24,11 @@ import java.util.List;
 
 /** Imports sales from CSV or the sales API and shows the margin report. */
 @WebServlet("/sales")
-@MultipartConfig(maxFileSize = 2_000_000, maxRequestSize = 2_100_000)
+@MultipartConfig(maxFileSize = SalesServlet.MAX_UPLOAD, maxRequestSize = SalesServlet.MAX_UPLOAD)
 public class SalesServlet extends HttpServlet {
+    /** 2 MB for the file, plus room for the other form fields. */
+    static final int MAX_UPLOAD = 2_100_000;
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {

@@ -87,6 +87,7 @@ for (const drop of document.querySelectorAll('[data-drop]')) {
   const refresh = () => {
     name.textContent = input.files[0]?.name ?? prompt;
     drop.classList.toggle('filled', input.files.length > 0);
+    input.setCustomValidity(input.files[0]?.size > 2_000_000 ? 'Choose a file smaller than 2 MB.' : '');
   };
   input.addEventListener('change', refresh);
   drop.addEventListener('dragover', event => { event.preventDefault(); drop.classList.add('over'); });

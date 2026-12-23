@@ -1,5 +1,6 @@
 package com.quotecalc.sales;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.csv.CSVFormat;
@@ -50,9 +51,14 @@ public final class SalesSources {
         }
     }
 
-    public static List<SaleRow> fromJson(String json) throws IOException {
-        List<SaleRow> rows = JSON.readValue(json, new TypeReference<>() {});
-        if (rows == null) throw new IllegalArgumentException("Sales API sent no list of sales");
+    public static List<SaleRow> fromJson(String json) {
+        List<SaleRow> rows = null;
+        try {
+            rows = JSON.readValue(json, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            // Reported below with the same message.
+        }
+        if (rows == null) throw new IllegalArgumentException("the sales API did not send a valid list of sales");
         return rows;
     }
 
@@ -60,9 +66,14 @@ public final class SalesSources {
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         HttpRequest request = HttpRequest.newBuilder(url).timeout(Duration.ofSeconds(20))
                 .header("Accept", "application/json").build();
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            throw new IOException("could not reach the sales API", e);
+        }
         if (response.statusCode() != 200) {
-            throw new IOException("Sales API answered with status " + response.statusCode());
+            throw new IOException("the sales API answered with status " + response.statusCode());
         }
         return fromJson(response.body());
     }

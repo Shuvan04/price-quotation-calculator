@@ -31,7 +31,7 @@ public final class SalesImporter {
             try {
                 if (insert(db, rows.get(i))) imported++;
                 else duplicates++;
-            } catch (IllegalArgumentException | DateTimeParseException e) {
+            } catch (IllegalArgumentException e) {
                 errors.add("Row " + (i + 1) + ": " + e.getMessage());
             }
         }
@@ -43,13 +43,9 @@ public final class SalesImporter {
         if (row == null) throw new IllegalArgumentException("row is empty");
         String ref = required(row.saleRef(), "sale_ref");
         if (ref.length() > 50) throw new IllegalArgumentException("sale_ref is longer than 50 characters");
-        LocalDate soldOn = LocalDate.parse(required(row.soldOn(), "sold_on"));
-        int quantity = Integer.parseInt(required(row.quantity(), "quantity"));
-        if (quantity <= 0) throw new IllegalArgumentException("quantity must be positive");
-        BigDecimal unitPrice = new BigDecimal(required(row.unitPrice(), "unit_price"));
-        if (unitPrice.signum() < 0 || unitPrice.compareTo(MAX_PRICE) > 0 || unitPrice.scale() > 2) {
-            throw new IllegalArgumentException("unit_price must be 0 or more with at most 2 decimals");
-        }
+        LocalDate soldOn = date(required(row.soldOn(), "sold_on"));
+        int quantity = quantity(required(row.quantity(), "quantity"));
+        BigDecimal unitPrice = price(required(row.unitPrice(), "unit_price"));
         if (exists(db, ref)) return false;
 
         int productId;
@@ -95,6 +91,34 @@ public final class SalesImporter {
                 return rs.next();
             }
         }
+    }
+
+    private static LocalDate date(String text) {
+        try {
+            return LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("sold_on must be a date like 2026-12-31, not " + text);
+        }
+    }
+
+    private static int quantity(String text) {
+        try {
+            int quantity = Integer.parseInt(text);
+            if (quantity > 0) return quantity;
+        } catch (NumberFormatException e) {
+            // Reported below with the same message.
+        }
+        throw new IllegalArgumentException("quantity must be a whole number above 0, not " + text);
+    }
+
+    private static BigDecimal price(String text) {
+        try {
+            BigDecimal price = new BigDecimal(text);
+            if (price.signum() >= 0 && price.compareTo(MAX_PRICE) <= 0 && price.scale() <= 2) return price;
+        } catch (NumberFormatException e) {
+            // Reported below with the same message.
+        }
+        throw new IllegalArgumentException("unit_price must be a number, 0 or more, with at most 2 decimals, not " + text);
     }
 
     private static String required(String value, String name) {

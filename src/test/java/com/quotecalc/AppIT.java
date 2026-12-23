@@ -69,6 +69,17 @@ class AppIT {
     }
 
     @Test
+    void errorPagesAreFriendly() throws Exception {
+        HttpResponse<String> missing = get("/quotes?id=999999");
+        assertEquals(404, missing.statusCode());
+        assertTrue(missing.body().contains("find that page or quote"), missing.body());
+
+        HttpResponse<String> tooBig = post("/sales", "text/plain", "x".repeat(2_100_001));
+        assertEquals(413, tooBig.statusCode());
+        assertTrue(tooBig.body().contains("smaller than 2 MB"), tooBig.body());
+    }
+
+    @Test
     void formPostWithoutTokenIsRejected() throws Exception {
         assertEquals(403, post("/quotes", "application/x-www-form-urlencoded",
                 "productId=1&customerId=1&quantity=1").statusCode());
@@ -80,10 +91,12 @@ class AppIT {
         assertTrue(token.find());
         String csrf = token.group(1);
         String csv = Files.readString(Path.of("samples/sales.csv"))
-                + "BAD-1,2026-12-02,No Such Product,Ravi Kumar,1,10.00\n";
+                + "BAD-1,2026-12-02,No Such Product,Ravi Kumar,1,10.00\n"
+                + "BAD-2,02-12-2026,Steel Bracket,Ravi Kumar,1,10.00\n";
 
         String csvPage = uploadCsv(csrf, csv);
-        assertTrue(csvPage.contains("rejected 1") && csvPage.contains("unknown product No Such Product"), csvPage);
+        assertTrue(csvPage.contains("rejected 2") && csvPage.contains("unknown product No Such Product"), csvPage);
+        assertTrue(csvPage.contains("sold_on must be a date like 2026-12-31"), csvPage);
         importApi(csrf);
 
         // Everything is stored now, so a second import adds nothing.

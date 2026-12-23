@@ -22,8 +22,13 @@ public class CsrfFilter extends HttpFilter {
             token = UUID.randomUUID().toString();
             request.getSession().setAttribute("csrf", token);
         }
+        // Checked first, because the token cannot be read from a form that is over the limit.
+        if (request.getContentLengthLong() > SalesServlet.MAX_UPLOAD) {
+            response.sendError(413, "That file is too big. Choose one smaller than 2 MB.");
+            return;
+        }
         if ("POST".equals(request.getMethod()) && !token.equals(request.getParameter("csrf"))) {
-            response.sendError(403, "Form expired, reload the page and try again");
+            response.sendError(403, "This form has expired. Go back, reload the page and try again.");
             return;
         }
         chain.doFilter(request, response);

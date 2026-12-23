@@ -9,7 +9,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>${path == '/catalog' ? 'Catalogue' : path == '/sales' ? 'Sales &amp; margins' : 'Quotes'} · Price Quotation Calculator</title>
+  <title>${path == '/catalog' ? 'Catalogue' : path == '/sales' ? 'Sales &amp; margins' : path == '/quotes' ? 'Quotes' : 'Error'} · Price Quotation Calculator</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="${base}/style.css">
   <script src="${base}/app.js" defer></script>

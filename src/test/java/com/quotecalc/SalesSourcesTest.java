@@ -34,6 +34,14 @@ class SalesSourcesTest {
     }
 
     @Test
+    void explainsAReplyThatIsNotAListOfSales() {
+        for (String reply : new String[] {"<html>oops</html>", "null", "{}", ""}) {
+            var error = assertThrows(IllegalArgumentException.class, () -> SalesSources.fromJson(reply));
+            assertEquals("the sales API did not send a valid list of sales", error.getMessage());
+        }
+    }
+
+    @Test
     void rejectsCsvWithoutRequiredColumns() {
         assertThrows(IllegalArgumentException.class,
                 () -> SalesSources.fromCsv(new StringReader("sale_ref,product\nA1,x\n")));
