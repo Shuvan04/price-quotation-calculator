@@ -32,8 +32,17 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -u root -e "CREATE DATABASE hosted"
           docker build -t quote .
-          docker run -d --name quote --network host --memory 512m -e PORT=9000 -e APP_USER -e APP_PASSWORD \
-            -e DB_USER -e DB_URL=jdbc:mysql://127.0.0.1:3306/hosted quote
-          timeout 60 sh -c 'until curl -sf -o /dev/null http://localhost:9000/login; do sleep 1; done' || { docker logs quote; exit 1; }
+          start() {
+            docker run -d --name quote --network host --memory 512m -e PORT=9000 -e APP_USER -e APP_PASSWORD \
+              -e DB_USER -e DB_URL=jdbc:mysql://127.0.0.1:3306/hosted quote
+            timeout 60 sh -c 'until curl -sf -o /dev/null http://localhost:9000/login; do sleep 1; done' || { docker logs quote; exit 1; }
+          }
+          start
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/api/margins)" = 401
           curl -sf -u "$APP_USER:$APP_PASSWORD" "http://localhost:9000/api/quote?productId=1&customerId=1&quantity=120" | grep '"finalPrice":51300.00'
+          # A login and an open form must outlive the container, because hosts stop it when idle.
+          csrf=$(curl -sf -c cookies http://localhost:9000/login | sed -n 's/.*name="csrf" value="\([^"]*\)".*/\1/p')
+          docker rm -f quote && start
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b cookies -c cookies -d "csrf=$csrf&user=$APP_USER&password=$APP_PASSWORD" http://localhost:9000/login)" = 302
+          docker rm -f quote && start
+          curl -sf -b cookies http://localhost:9000/api/margins

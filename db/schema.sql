@@ -53,3 +53,9 @@ CREATE TABLE IF NOT EXISTS sales (
   FOREIGN KEY (product_id) REFERENCES products (id),
   FOREIGN KEY (customer_id) REFERENCES customers (id)
 );
+
+-- Only a keyed hash of each login cookie is kept, so this table cannot be used to log in.
+CREATE TABLE IF NOT EXISTS logins (
+  token_hash CHAR(64)  PRIMARY KEY,
+  expires_at TIMESTAMP NOT NULL
+);

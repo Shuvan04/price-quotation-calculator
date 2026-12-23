@@ -78,4 +78,4 @@ If Railway's GitHub app has access to the repository, every push to `main` then 
 
 ## Login
 
-Setting `APP_PASSWORD` turns on the login for every page and the API. `APP_USER` defaults to `admin`. API clients send the same details with Basic authentication: `curl -u admin https://.../api/margins`. Without `APP_PASSWORD` there is no login, which is only meant for your own computer; the Docker image refuses to start that way.
+Setting `APP_PASSWORD` turns on the login for every page and the API. `APP_USER` defaults to `admin`. A login lasts 7 days and is stored in MySQL, so it survives restarts and sleeping; changing the password logs everyone out. API clients send the same details with Basic authentication: `curl -u admin https://.../api/margins`. Without `APP_PASSWORD` there is no login, which is only meant for your own computer; the Docker image refuses to start that way.

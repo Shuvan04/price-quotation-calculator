@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.sql.SQLException;
 import java.util.Base64;
 import java.util.Set;
 
@@ -18,7 +19,7 @@ import java.util.Set;
  */
 public class LoginFilter extends HttpFilter {
     private static final Set<String> OPEN = Set.of("/login", "/style.css", "/app.js", "/sample-sales.json");
-    private static final String PASSWORD = env("APP_PASSWORD");
+    static final String PASSWORD = env("APP_PASSWORD");
 
     @Override
     public void init() throws ServletException {
@@ -37,20 +38,36 @@ public class LoginFilter extends HttpFilter {
         response.setHeader("Content-Security-Policy",
                 "default-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 
-        boolean signedIn = request.getSession(false) != null && request.getSession().getAttribute("user") != null;
-        if (PASSWORD.isEmpty() || signedIn || OPEN.contains(request.getServletPath())) {
+        boolean api = request.getServletPath().equals("/api");
+        if (PASSWORD.isEmpty() || OPEN.contains(request.getServletPath())
+                || api && basicLogin(request.getHeader("Authorization"))) {
             chain.doFilter(request, response);
-        } else if (request.getServletPath().equals("/api")) {
-            if (basicLogin(request.getHeader("Authorization"))) {
-                chain.doFilter(request, response);
-            } else {
-                response.setStatus(401);
-                response.setContentType("application/json");
-                response.getWriter().write("{\"error\":\"Log in first, or send the user name and password with Basic authentication\"}");
-            }
+            return;
+        }
+        boolean signedIn;
+        try {
+            signedIn = Logins.active(request);
+        } catch (SQLException e) {
+            if (!api) throw new ServletException(e);
+            getServletContext().log("Database error", e);
+            apiError(response, 500, "Database error");
+            return;
+        }
+        if (signedIn) {
+            request.setAttribute("signedIn", true);
+            request.setAttribute("csrf", Logins.csrf(request, response));
+            chain.doFilter(request, response);
+        } else if (api) {
+            apiError(response, 401, "Log in first, or send the user name and password with Basic authentication");
         } else {
             response.sendRedirect(request.getContextPath() + "/login");
         }
+    }
+
+    private static void apiError(HttpServletResponse response, int status, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.getWriter().write("{\"error\":\"" + message + "\"}");
     }
 
     static boolean matches(String user, String password) {

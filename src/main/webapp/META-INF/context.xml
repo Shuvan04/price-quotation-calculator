@@ -1,5 +1,5 @@
 <Context>
   <CookieProcessor sameSiteCookies="lax"/>
-  <!-- Behind a host's HTTPS proxy this marks requests as secure, so the session cookie is HTTPS-only. -->
+  <!-- Behind a host's HTTPS proxy this marks requests as secure, so cookies are HTTPS-only. -->
   <Valve className="org.apache.catalina.valves.RemoteIpValve" protocolHeader="x-forwarded-proto"/>
 </Context>
