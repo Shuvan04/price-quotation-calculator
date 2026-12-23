@@ -135,6 +135,7 @@ class AppIT {
         importApi(csrf);
 
         // Everything is stored now, so a second import adds nothing.
+        assertTrue(csvPage.contains("<dt>Margin</dt>"), csvPage);
         assertTrue(uploadCsv(csrf, csv).contains("Imported 0, skipped 8"));
         assertTrue(importApi(csrf).contains("Imported 0, skipped 3"));
 

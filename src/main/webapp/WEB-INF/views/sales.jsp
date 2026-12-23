@@ -6,6 +6,13 @@
     <c:if test="${not empty result.errors}"><ul><c:forEach var="e" items="${result.errors}"><li><c:out value="${e}"/></li></c:forEach></ul></c:if>
   </div>
 </c:if>
+<c:if test="${not empty byProduct}">
+<dl class="stats">
+  <div class="card"><dt>Revenue</dt><dd>${f:money(total.revenue)}</dd></div>
+  <div class="card"><dt>Profit</dt><dd class="${total.profit < 0 ? 'loss' : ''}">${f:money(total.profit)}</dd></div>
+  <div class="card"><dt>Margin</dt><dd class="${total.profit < 0 ? 'loss' : ''}">${f:percent(total.marginPercent)}</dd></div>
+</dl>
+</c:if>
 <div class="import-layout">
   <form class="card stack" method="post" action="${base}/sales" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="${csrf}">

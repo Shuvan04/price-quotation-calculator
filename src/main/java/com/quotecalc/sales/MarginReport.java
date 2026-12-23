@@ -1,6 +1,7 @@
 package com.quotecalc.sales;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -42,6 +43,21 @@ public final class MarginReport {
 
     public static List<Line> byCustomer(Connection db) throws SQLException {
         return run(db, SQL.formatted("customers", "customer_id"));
+    }
+
+    /** All the lines of one report added together. The margin is null, as in the report, when nothing was charged. */
+    public static Line total(List<Line> lines) {
+        BigDecimal revenue = BigDecimal.ZERO, cost = BigDecimal.ZERO;
+        long units = 0;
+        for (Line line : lines) {
+            units += line.units();
+            revenue = revenue.add(line.revenue());
+            cost = cost.add(line.cost());
+        }
+        BigDecimal profit = revenue.subtract(cost);
+        BigDecimal margin = revenue.signum() == 0 ? null
+                : profit.multiply(BigDecimal.valueOf(100)).divide(revenue, 2, RoundingMode.HALF_UP);
+        return new Line("Total", units, revenue, cost, profit, margin);
     }
 
     private static List<Line> run(Connection db, String sql) throws SQLException {

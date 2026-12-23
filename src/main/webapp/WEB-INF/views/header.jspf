@@ -10,11 +10,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>${path == '/catalog' ? 'Catalogue' : path == '/sales' ? 'Sales &amp; margins' : path == '/quotes' ? 'Quotes' : path == '/login' ? 'Log in' : 'Error'} · Price Quotation Calculator</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6b57'/%3E%3Ctext x='16' y='22.5' font-family='system-ui,sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3E₹%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="${base}/style.css">
   <script src="${base}/app.js" defer></script>
 </head>
 <body data-base="${base}">
+<a class="skip" href="#content">Skip to content</a>
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="${base}/quotes"><span class="brand-mark" aria-hidden="true">₹</span><span class="brand-name">Quotation Calculator</span></a>
@@ -28,6 +29,6 @@
     </c:if>
   </div>
 </header>
-<main>
+<main id="content">
 <c:if test="${not empty error}"><p class="notice notice-error" role="alert"><c:out value="${error}"/></p></c:if>
 <c:if test="${not empty sessionScope.flash}"><p class="notice notice-ok" role="status"><c:out value="${sessionScope.flash}"/></p><c:remove var="flash" scope="session"/></c:if>

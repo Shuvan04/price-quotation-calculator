@@ -79,7 +79,9 @@ public class SalesServlet extends HttpServlet {
 
     private void show(Connection db, HttpServletRequest request, HttpServletResponse response)
             throws SQLException, ServletException, IOException {
-        request.setAttribute("byProduct", MarginReport.byProduct(db));
+        List<MarginReport.Line> byProduct = MarginReport.byProduct(db);
+        request.setAttribute("byProduct", byProduct);
+        request.setAttribute("total", MarginReport.total(byProduct));
         request.setAttribute("byCustomer", MarginReport.byCustomer(db));
         request.getRequestDispatcher("/WEB-INF/views/sales.jsp").forward(request, response);
     }

@@ -17,9 +17,15 @@ function livePricing(form, card) {
     if (event.target.value) { quantity.value = event.target.value; schedule(); }
   });
   form.addEventListener('input', schedule);
+  markChip();
   if (quantity.value && card.dataset.state === 'empty') update();
 
+  function markChip() {
+    for (const chip of chips.children) chip.setAttribute('aria-pressed', chip.value === quantity.value);
+  }
+
   function schedule() {
+    markChip();
     clearTimeout(timer);
     timer = setTimeout(update, 150);
   }
