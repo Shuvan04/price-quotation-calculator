@@ -62,7 +62,7 @@ Profit = units × (unit price − unit cost). Margin = profit ÷ revenue.
 The `Dockerfile` runs the app on any host that supports Docker. For [Railway](https://railway.com), which can also run MySQL:
 
 1. Create a project and add a **MySQL** database.
-2. Add a service from this GitHub repository. `railway.json` holds its settings.
+2. Add a service from this GitHub repository.
 3. Give that service these variables, plus `APP_PASSWORD` with a password of at least 12 characters:
 
    ```
@@ -72,9 +72,9 @@ The `Dockerfile` runs the app on any host that supports Docker. For [Railway](ht
    APP_USER=admin
    ```
 
-4. Under **Settings > Networking**, generate a domain.
+4. In the service's **Settings**, set the builder to **Dockerfile** and the healthcheck path to `/login`, turn on **Serverless** so it sleeps when idle, and generate a domain.
 
-Every push to `main` then updates the site.
+If Railway's GitHub app has access to the repository, every push to `main` then updates the site.
 
 ## Login
 
