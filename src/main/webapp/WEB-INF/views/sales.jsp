@@ -32,16 +32,16 @@
     <c:choose>
       <c:when test="${empty lines}"><p class="empty">Import sales to see profit here.</p></c:when>
       <c:otherwise>
-        <div class="table-wrap"><table class="report">
+        <div class="table-wrap rows"><table class="report">
           <thead><tr><th>${report}</th><th class="n">Units</th><th class="n">Revenue</th><th class="n">Cost</th><th class="n">Profit</th><th class="n">Margin</th></tr></thead>
           <tbody><c:forEach var="l" items="${lines}">
             <tr>
               <td><c:out value="${l.name}"/></td>
-              <td class="n">${f:count(l.units)}</td>
-              <td class="n">${f:money(l.revenue)}</td>
-              <td class="n muted">${f:money(l.cost)}</td>
-              <td class="n strong ${l.profit < 0 ? 'loss' : ''}">${f:money(l.profit)}</td>
-              <td class="n ${l.profit < 0 ? 'loss' : ''}">${f:percent(l.marginPercent)}</td>
+              <td class="n" data-label="Units">${f:count(l.units)}</td>
+              <td class="n" data-label="Revenue">${f:money(l.revenue)}</td>
+              <td class="n muted" data-label="Cost">${f:money(l.cost)}</td>
+              <td class="n strong ${l.profit < 0 ? 'loss' : ''}" data-label="Profit">${f:money(l.profit)}</td>
+              <td class="n ${l.profit < 0 ? 'loss' : ''}" data-label="Margin">${f:percent(l.marginPercent)}</td>
             </tr>
           </c:forEach></tbody>
         </table></div>

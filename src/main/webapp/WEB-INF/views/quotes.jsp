@@ -48,7 +48,7 @@
   <c:choose>
     <c:when test="${empty recent}"><p class="empty">Saved quotes will appear here.</p></c:when>
     <c:otherwise>
-      <div class="table-wrap"><table>
+      <div class="table-wrap rows"><table class="recent">
         <thead><tr><th>Quote</th><th>Product</th><th>Customer</th><th class="n">Quantity</th><th class="n">Final price</th></tr></thead>
         <tbody>
         <c:forEach var="q" items="${recent}">
@@ -56,7 +56,7 @@
             <td><a href="${base}/quotes?id=${q.id}">#${q.id}</a></td>
             <td><c:out value="${q.product.name}"/></td>
             <td><c:out value="${q.customer.name}"/></td>
-            <td class="n">${f:count(q.price.quantity())}</td>
+            <td class="n" data-label="Quantity">${f:count(q.price.quantity())}</td>
             <td class="n strong">${f:money(q.price.finalPrice())}</td>
           </tr>
         </c:forEach>

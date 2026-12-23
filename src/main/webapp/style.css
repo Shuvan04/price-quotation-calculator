@@ -105,7 +105,8 @@ th:last-child, td:last-child { padding-right: .5rem; }
 tbody tr:last-child td { border-bottom: 0; }
 th { color: var(--muted); font-size: .875rem; font-weight: 550; white-space: nowrap; }
 td { overflow-wrap: anywhere; min-width: 6rem; }
-.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report td:first-child { min-width: 8rem; }
+.n { min-width: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .strong { font-weight: 650; }
 .loss { color: var(--error); }
 tbody tr { transition: background-color .15s; }
@@ -115,6 +116,24 @@ tbody tr:hover { background: var(--sunken); }
 .linked a::after { content: ""; position: absolute; inset: 0; }
 .current, .current:hover { background: var(--tint); }
 .empty { margin-top: .5rem; color: var(--muted); }
+
+/* When a table has no room for its columns, each row becomes a block of labelled figures. */
+.rows { container-type: inline-size; }
+@container (max-width: 48rem) {
+  .rows table, .rows tbody { display: block; }
+  .rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rows tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1rem; padding: .875rem .5rem; border-bottom: 1px solid var(--line); }
+  .rows tr:last-child { border-bottom: 0; }
+  .rows td, .rows td:first-child { min-width: 0; padding: 0; border: 0; white-space: normal; }
+  .rows td[data-label] { font-size: .9375rem; }
+  .rows td[data-label]::before { content: attr(data-label) " "; color: var(--muted); font-weight: 400; }
+  .report td:nth-child(1), .recent td:nth-child(1) { order: 1; font-weight: 600; }
+  .report td:nth-child(5), .recent td:nth-child(5) { order: 2; text-align: right; }
+  .report td:nth-child(3), .recent td:nth-child(2) { order: 3; text-align: left; }
+  .report td:nth-child(4), .recent td:nth-child(4) { order: 4; text-align: right; }
+  .report td:nth-child(2), .recent td:nth-child(3) { order: 5; text-align: left; }
+  .report td:nth-child(6) { order: 6; text-align: right; }
+}
 
 /* Messages and file drop */
 .notice { padding: .875rem 1.125rem; border-radius: .625rem; font-weight: 550; overflow-wrap: anywhere; animation: rise .3s var(--ease); }
