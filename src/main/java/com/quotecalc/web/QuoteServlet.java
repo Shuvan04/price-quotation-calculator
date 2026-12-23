@@ -62,6 +62,7 @@ public class QuoteServlet extends HttpServlet {
         CatalogDao catalog = new CatalogDao(db);
         request.setAttribute("products", catalog.products());
         request.setAttribute("customers", catalog.customers());
+        request.setAttribute("quantityRules", catalog.quantityRules());
         request.setAttribute("recent", new QuoteDao(db).recent(10));
         request.getRequestDispatcher("/WEB-INF/views/quotes.jsp").forward(request, response);
     }

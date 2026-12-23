@@ -1,34 +1,54 @@
 <%@ include file="header.jspf" %>
-<h1>Import sales</h1>
-<form method="post" enctype="multipart/form-data">
-  <input type="hidden" name="csrf" value="${csrf}">
-  <label>CSV file <input type="file" name="file" accept=".csv" required></label>
-  <button>Import CSV</button>
-</form>
-<form method="post" enctype="multipart/form-data">
-  <input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="source" value="api">
-  <button>Import from sales API</button>
-</form>
+<h1>Sales &amp; margins</h1>
 <c:if test="${not empty result}">
-  <p>Imported ${result.imported}, skipped ${result.duplicates} already stored, rejected ${result.errors.size()}.</p>
-  <ul class="error"><c:forEach var="e" items="${result.errors}"><li><c:out value="${e}"/></li></c:forEach></ul>
+  <div class="notice ${empty result.errors ? 'notice-ok' : 'notice-warn'}" role="status">
+    <p>Imported ${result.imported}, skipped ${result.duplicates} already stored, rejected ${result.errors.size()}.</p>
+    <c:if test="${not empty result.errors}"><ul><c:forEach var="e" items="${result.errors}"><li><c:out value="${e}"/></li></c:forEach></ul></c:if>
+  </div>
 </c:if>
+<div class="import-layout">
+  <form class="card stack" method="post" action="${base}/sales" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="${csrf}">
+    <h2>Import a CSV file</h2>
+    <label class="drop" data-drop>
+      <input type="file" name="file" accept=".csv,text/csv" required>
+      <strong data-file-name>Choose a CSV file or drop it here</strong>
+      <span class="hint">sale_ref, sold_on, product, customer, quantity, unit_price</span>
+    </label>
+    <button class="primary">Import CSV</button>
+  </form>
+  <form class="card stack" method="post" action="${base}/sales" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="source" value="api">
+    <h2>Import from the sales API</h2>
+    <p class="muted">Fetches the latest sales. Any already stored are skipped, so you can run it as often as you like.</p>
+    <button>Import from sales API</button>
+  </form>
+</div>
 
 <c:forEach var="report" items="${['Product', 'Customer']}">
-  <h2>Profit by ${report.toLowerCase()}</h2>
-  <table>
-    <tr><th>${report}</th><th class="n">Units</th><th class="n">Revenue</th><th class="n">Cost</th><th class="n">Profit</th><th class="n">Margin</th></tr>
-    <c:forEach var="l" items="${report == 'Product' ? byProduct : byCustomer}">
-      <tr>
-        <td><c:out value="${l.name}"/></td>
-        <td class="n">${l.units}</td>
-        <td class="n">₹<fmt:formatNumber value="${l.revenue}" minFractionDigits="2"/></td>
-        <td class="n">₹<fmt:formatNumber value="${l.cost}" minFractionDigits="2"/></td>
-        <td class="n">₹<fmt:formatNumber value="${l.profit}" minFractionDigits="2"/></td>
-        <td class="n">${empty l.marginPercent ? '–' : l.marginPercent}<c:if test="${not empty l.marginPercent}">%</c:if></td>
-      </tr>
-    </c:forEach>
-  </table>
+  <c:set var="lines" value="${report == 'Product' ? byProduct : byCustomer}"/>
+  <section class="card">
+    <h2>Profit by ${report.toLowerCase()}</h2>
+    <c:choose>
+      <c:when test="${empty lines}"><p class="empty">Import sales to see profit here.</p></c:when>
+      <c:otherwise>
+        <div class="table-wrap"><table class="report">
+          <thead><tr><th>${report}</th><th class="n">Units</th><th class="n">Revenue</th><th class="n">Cost</th><th class="n">Profit</th><th class="n">Margin</th></tr></thead>
+          <tbody><c:forEach var="l" items="${lines}">
+            <tr>
+              <td><c:out value="${l.name}"/></td>
+              <td class="n">${f:count(l.units)}</td>
+              <td class="n">${f:money(l.revenue)}</td>
+              <td class="n muted">${f:money(l.cost)}</td>
+              <td class="n strong ${l.profit < 0 ? 'loss' : ''}">${f:money(l.profit)}</td>
+              <td class="n ${l.profit < 0 ? 'loss' : ''}">${f:percent(l.marginPercent)}</td>
+            </tr>
+          </c:forEach></tbody>
+        </table></div>
+      </c:otherwise>
+    </c:choose>
+  </section>
 </c:forEach>
+</main>
 </body>
 </html>

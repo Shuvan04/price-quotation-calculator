@@ -51,6 +51,7 @@ public class CatalogServlet extends HttpServlet {
                     }
                     catalog.addCustomer(name.strip(), type);
                 }
+                request.getSession().setAttribute("flash", "Added " + name.strip());
                 response.sendRedirect(request.getContextPath() + "/catalog");
             } catch (IllegalArgumentException e) {
                 fail(db, request, response, e instanceof NumberFormatException

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee" version="3.0">
+  <tlib-version>1.0</tlib-version>
+  <short-name>f</short-name>
+  <uri>quotecalc.format</uri>
+  <function><name>money</name><function-class>com.quotecalc.web.Format</function-class><function-signature>java.lang.String money(java.math.BigDecimal)</function-signature></function>
+  <function><name>count</name><function-class>com.quotecalc.web.Format</function-class><function-signature>java.lang.String count(long)</function-signature></function>
+  <function><name>percent</name><function-class>com.quotecalc.web.Format</function-class><function-signature>java.lang.String percent(java.math.BigDecimal)</function-signature></function>
+</taglib>
