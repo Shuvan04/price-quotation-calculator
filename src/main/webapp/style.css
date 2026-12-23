@@ -134,6 +134,10 @@ tbody tr:hover { background: var(--sunken); }
   .report td:nth-child(2), .recent td:nth-child(3) { order: 5; text-align: left; }
   .report td:nth-child(6) { order: 6; text-align: right; }
 }
+/* On a phone each figure gets a line of its own. */
+@container (max-width: 30rem) {
+  .report td:not(:first-child) { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem; }
+}
 
 /* Messages and file drop */
 .notice { padding: .875rem 1.125rem; border-radius: .625rem; font-weight: 550; overflow-wrap: anywhere; animation: rise .3s var(--ease); }
