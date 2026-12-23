@@ -1,0 +1,5 @@
+[
+  {"saleRef":"API-001","soldOn":"2026-12-04","product":"Control Valve","customer":"Asha Traders","quantity":6,"unitPrice":2280.00},
+  {"saleRef":"API-002","soldOn":"2026-12-11","product":"Steel Bracket","customer":"Metro Supplies","quantity":200,"unitPrice":427.50},
+  {"saleRef":"API-003","soldOn":"2026-12-15","product":"Copper Fitting","customer":"Ravi Kumar","quantity":15,"unitPrice":120.00}
+]

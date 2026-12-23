@@ -1,0 +1,6 @@
+sale_ref,sold_on,product,customer,quantity,unit_price
+CSV-001,2026-11-02,Steel Bracket,Asha Traders,120,427.50
+CSV-002,2026-11-05,Copper Fitting,Ravi Kumar,20,120.00
+CSV-003,2026-11-09,Control Valve,Metro Supplies,4,2280.00
+CSV-004,2026-11-18,Steel Bracket,Ravi Kumar,10,500.00
+CSV-005,2026-12-01,Copper Fitting,Metro Supplies,300,102.60
