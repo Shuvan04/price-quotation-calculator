@@ -100,13 +100,14 @@ class AppIT {
         importApi(csrf);
 
         // Everything is stored now, so a second import adds nothing.
-        assertTrue(uploadCsv(csrf, csv).contains("Imported 0, skipped 5"));
+        assertTrue(uploadCsv(csrf, csv).contains("Imported 0, skipped 8"));
         assertTrue(importApi(csrf).contains("Imported 0, skipped 3"));
 
         JsonNode report = JSON.readTree(get("/api/margins").body());
-        assertEquals(Map.of("Steel Bracket", 16400.0, "Copper Fitting", 6505.0, "Control Valve", 3800.0),
+        assertEquals(Map.of("Steel Bracket", 16400.0, "Copper Fitting", 6505.0, "Control Valve", 3800.0,
+                        "Wireless Mouse", 5700.0, "Wi-Fi Router", 2250.0, "Mechanical Keyboard", 5500.0),
                 profits(report.get("byProduct")));
-        assertEquals(Map.of("Metro Supplies", 16300.0, "Asha Traders", 7980.0, "Ravi Kumar", 2425.0),
+        assertEquals(Map.of("Metro Supplies", 21800.0, "Asha Traders", 13680.0, "Ravi Kumar", 4675.0),
                 profits(report.get("byCustomer")));
     }
 
